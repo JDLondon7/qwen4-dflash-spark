@@ -1,0 +1,22 @@
+{
+ "code": {
+  "text": "```python\nimport re\n\n\ndef iso8601_duration_to_seconds(duration: str) -> float:\n    \"\"\"Convert an ISO-8601 duration string to a total number of seconds.\n\n    Supports durations with years, months, weeks, days, hours, minutes,\n    and seconds components. Years are treated as 365 days and months as\n    30 days for simplicity.\n\n    Args:\n        duration: An ISO-8601 duration string, e.g. \"P1Y2M3DT4H5M6S\",\n            \"PT1H30M\", \"P1W\", etc.\n\n    Returns:\n        The total duration expressed in seconds as a float.\n\n    Raises:\n        ValueError: If the duration string is not a valid ISO-8601 duration.\n    \"\"\"\n    pattern = re.compile(\n        r\"^P\"\n        r\"(?:(\\d+(?:\\.\\d+)?)Y)?\"\n        r\"(?:(\\d+(?:\\.\\d+)?)M)?\"\n        r\"(?:(\\d+(?:\\.\\d+)?)W)?\"\n        r\"(?:(\\d+(?:\\.\\d+)?)D)?\"\n        r\"(?:T\"\n        r\"(?:(\\d+(?:\\.\\d+)?)H)?\"\n        r\"(?:(\\d+(?:\\.\\d+)?)M)?\"\n        r\"(?:(\\d+(?:\\.\\d+)?)S)?\"\n        r\")?$\"\n    )\n\n    match = pattern.match(duration)\n    if not match:\n        raise ValueError(f\"Invalid ISO-8601 duration: {duration!r}\")\n\n    years, months, weeks, days, hours, minutes, seconds = (\n        float(g) if g else 0.0",
+  "tokens": 400,
+  "tok_s": 87.0
+ },
+ "math": {
+  "text": "# Step-by-Step Solution\n\n## Step 1: Time for the first leg (237 km at 79 km/h)\n\n$$t_1 = \\frac{237}{79} = 3 \\text{ hours}$$\n\n## Step 2: Stop duration\n\n$$\\text{Stop} = 12 \\text{ minutes}$$\n\n## Step 3: Time for the second leg (126 km at 84 km/h)\n\n$$t_2 = \\frac{126}{84} = 1.5 \\text{ hours} = 1 \\text{ hour } 30 \\text{ minutes}$$\n\n## Step 4: Total travel time\n\n$$\\text{Total} = 3\\text{h} + 12\\text{min} + 1\\text{h }30\\text{min} = 4\\text{h }42\\text{min}$$\n\n## Step 5: Arrival time\n\n$$09\\text{:}40 + 4\\text{h }42\\text{min} = 14\\text{:}22$$\n\n---\n\n**The train arrives at 14:22.**",
+  "tokens": 269,
+  "tok_s": 92.1
+ },
+ "json": {
+  "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Hammer 16oz Claw\",\n    \"category\": \"Hand Tools\",\n    \"price\": 12.99,\n    \"in_stock\": true\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Cordless Drill 20V\",\n    \"category\": \"Power Tools\",\n    \"price\": 89.99,\n    \"in_stock\": true\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Wood Screws 3in (50-pack)\",\n    \"category\": \"Fasteners\",\n    \"price\": 7.49,\n    \"in_stock\": false\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Latex Paint Eggshell White 1gal\",\n    \"category\": \"Paint & Supplies\",\n    \"price\": 34.99,\n    \"in_stock\": true\n  },\n  {\n    \"id\": 5,\n    \"name\": \"Duct Tape 1.88in x 30yd\",\n    \"category\": \"Adhesives & Sealants\",\n    \"price\": 5.99,\n    \"in_stock\": true\n  }\n]\n```",
+  "tokens": 305,
+  "tok_s": 81.2
+ },
+ "prose": {
+  "text": "No matter how expensive or enterprise-grade your hardware is, it remains a single point of failure\u2014hard drives crash, SSDs degrade, and controllers fry without warning. A RAID array, while clever, protects against one specific failure mode and does nothing to guard against ransomware, accidental deletion, theft, fire, or a firmware bug that silently corrupts every disk in the rack simultaneously. Regular backups, by contrast, give you a time machine: a known-good copy of your data that exists independently of whatever is happening to your primary hardware right now. The irony is that people often spend thousands on redundant storage arrays while skipping the one thing that actually guarantees recovery\u2014a tested, versioned backup sitting on separate media, ideally offsite. Hardware redundancy buys you uptime; backups buy you survival. When the moment comes\u2014and it always comes\u2014the organization with a solid backup strategy restores in hours, while the one with fancy hardware and no backups starts over from scratch, wondering where the budget went.",
+  "tokens": 197,
+  "tok_s": 48.0
+ }
+}

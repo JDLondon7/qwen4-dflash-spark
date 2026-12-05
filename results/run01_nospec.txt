@@ -1,0 +1,21 @@
+label=run01_nospec boot=90s config=run01_nospec.serve.sh
+GPU KV cache size: 4,274,086 tokens, Maximum concurrency for 262,144 tokens per request: 16.30x
+--- bench4
+Run 1: 168ms
+Run 2: 167ms
+Run 3: 165ms
+Run 4: 167ms
+Run 5: 166ms
+Run 1: 100 tokens in 2618ms = 38.19 tok/s
+Run 2: 100 tokens in 2609ms = 38.32 tok/s
+Run 3: 100 tokens in 2611ms = 38.29 tok/s
+Total: 180 tokens in 2004ms = 89.82 tok/s aggregate
+Run 1: 500 tokens in 12881ms = 38.81 tok/s
+Run 2: 500 tokens in 12868ms = 38.85 tok/s
+--- greedy by prompt type (second pass; the first warms caches)
+code    400 tok    39.1 tok/s
+math    263 tok    39.1 tok/s
+json    306 tok    39.0 tok/s
+prose   179 tok    38.6 tok/s
+steady: MemAvailable 25 GiB
+done

@@ -1,0 +1,22 @@
+{
+ "code": {
+  "text": "```python\nimport re\n\n\ndef iso_duration_to_seconds(duration: str) -> int:\n    \"\"\"Convert an ISO-8601 duration string to total seconds.\n\n    Supports durations with years, months, days, hours, minutes, and seconds.\n    Years are treated as 365 days and months as 30 days for simplicity.\n\n    Args:\n        duration: An ISO-8601 duration string (e.g. \"P1DT2H3M4S\", \"PT1H30M\").\n\n    Returns:\n        The total duration expressed in seconds as an integer.\n\n    Raises:\n        ValueError: If the duration string is not a valid ISO-8601 duration.\n    \"\"\"\n    pattern = re.compile(\n        r\"^P\"\n        r\"(?:(\\d+)Y)?\"\n        r\"(?:(\\d+)M)?\"\n        r\"(?:(\\d+)W)?\"\n        r\"(?:(\\d+)D)?\"\n        r\"(?:T\"\n        r\"(?:(\\d+)H)?\"\n        r\"(?:(\\d+)M)?\"\n        r\"(?:(\\d+)S)?\"\n        r\")?$\"\n    )\n\n    match = pattern.match(duration)\n    if not match:\n        raise ValueError(f\"Invalid ISO-8601 duration: {duration!r}\")\n\n    years, months, weeks, days, hours, minutes, seconds = (\n        int(g) if g else 0 for g in match.groups()\n    )\n\n    total = (\n        years * 365 * 86400\n        + months * 30 * 86400\n        + weeks * 7 * 86400\n        + days * 86400",
+  "tokens": 400,
+  "tok_s": 39.1
+ },
+ "math": {
+  "text": "# Train Arrival Time Calculation\n\n## Step 1: Time for the first leg (237 km at 79 km/h)\n\n$$t_1 = \\frac{237}{79} = 3 \\text{ hours}$$\n\n## Step 2: Stop duration\n\n$$\\text{Stop} = 12 \\text{ minutes}$$\n\n## Step 3: Time for the second leg (126 km at 84 km/h)\n\n$$t_2 = \\frac{126}{84} = 1.5 \\text{ hours} = 1 \\text{ hour } 30 \\text{ minutes}$$\n\n## Step 4: Total journey time\n\n$$\\text{Total} = 3\\text{h} + 12\\text{min} + 1\\text{h}30\\text{min} = 4\\text{h } 42\\text{min}$$\n\n## Step 5: Arrival time\n\n$$09:40 + 4\\text{h } 42\\text{min} = 14:22$$\n\n## \u2705 The train arrives at **14:22**",
+  "tokens": 263,
+  "tok_s": 39.1
+ },
+ "json": {
+  "text": "```json\n[\n  {\n    \"id\": 1,\n    \"name\": \"Cordless Power Drill 20V\",\n    \"category\": \"Power Tools\",\n    \"price\": 89.99,\n    \"in_stock\": true\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Wood Screw #8 x 1.5in (Box of 100)\",\n    \"category\": \"Fasteners\",\n    \"price\": 6.49,\n    \"in_stock\": true\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Silicone Sealant Clear 10oz\",\n    \"category\": \"Adhesives & Sealants\",\n    \"price\": 8.97,\n    \"in_stock\": false\n  },\n  {\n    \"id\": 4,\n    \"name\": \"Adjustable Wrench 10in\",\n    \"category\": \"Hand Tools\",\n    \"price\": 14.99,\n    \"in_stock\": true\n  },\n  {\n    \"id\": 5,\n    \"name\": \"LED Work Light 50W\",\n    \"category\": \"Lighting\",\n    \"price\": 32.50,\n    \"in_stock\": false\n  }\n]\n```",
+  "tokens": 306,
+  "tok_s": 39.0
+ },
+ "prose": {
+  "text": "No matter how robust your server rack or how many redundant drives you install, a single careless deletion, a ransomware attack, or a corrupted file can obliterate months of work in seconds\u2014something no expensive hardware can prevent. Expensive hardware protects against physical failure, but it does nothing against human error, malicious software, or accidental overwrites, which account for the vast majority of real-world data losses. A regular backup schedule, by contrast, creates a recoverable snapshot of your data that exists independently of whatever catastrophe strikes the present moment. The irony is that backup solutions are often the cheapest line item in an IT budget, yet they deliver the highest return in terms of actual data survival. A five-dollar external drive updated weekly will save you from disasters that a five-thousand-dollar server cannot, because the problem was never just hardware failure\u2014it was the absence of a way to go back.",
+  "tokens": 179,
+  "tok_s": 38.6
+ }
+}

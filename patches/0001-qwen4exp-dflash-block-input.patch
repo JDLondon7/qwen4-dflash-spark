@@ -1,0 +1,118 @@
+Qwen4Exp: serve DFlash drafters, tapping the drafter's layers at the HC-mixed block input.
+
+Two changes against vLLM nightly f8d35134 (vllm/vllm-openai@sha256:962500db...):
+  * models/qwen4_exp/nvidia/model.py: Qwen4ExpModel becomes an EagleModelMixin. For each
+    aux layer L the decoder appends the input of layer L after its attention hyper-connection
+    mix (block_input), i.e. the state after layer L-1, the point SGLang's DFlash path and the
+    RadixArk DFlash2 drafter use. L == num_hidden_layers taps the final contraction.
+  * model_executor/models/config.py: Qwen4Exp's speculative-method allowlist admits "dflash".
+
+Upstream: vllm-project/vllm#56088 (issue), #66787 (PR that will replace this patch).
+Apply from the vllm package directory:  patch -p1 < 0001-qwen4exp-dflash-block-input.patch
+diff -ru a/model_executor/models/config.py b/model_executor/models/config.py
+--- a/model_executor/models/config.py
++++ b/model_executor/models/config.py
+@@ -1657,10 +1657,11 @@
+             "mtp",
+             "ngram",
+             "ngram_gpu",
++            "dflash",
+         }:
+             raise NotImplementedError(
+                 "Qwen4Exp speculative decoding supports only its native MTP "
+-                "checkpoint and linear n-gram proposers"
++                "checkpoint, DFlash drafters and linear n-gram proposers"
+             )
+ 
+ 
+diff -ru a/models/qwen4_exp/nvidia/model.py b/models/qwen4_exp/nvidia/model.py
+--- a/models/qwen4_exp/nvidia/model.py
++++ b/models/qwen4_exp/nvidia/model.py
+@@ -33,6 +33,7 @@
+     VocabParallelEmbedding,
+ )
+ from vllm.model_executor.models.interfaces import (
++    EagleModelMixin,
+     HasInnerState,
+     IsHybrid,
+     MambaStateShapes,
+@@ -375,7 +376,11 @@
+         input_ids: torch.Tensor | None,
+         query_start_loc: torch.Tensor | None,
+         ngram_context: torch.Tensor | None,
++        aux_hidden_states: list[torch.Tensor] | None = None,
+     ) -> tuple[torch.Tensor, BlockOutput, torch.Tensor]:
++        """`aux_hidden_states`, when given, receives this layer's contracted
++        attention input: the target state a speculative drafter reads for
++        this layer (the output of the layer before it)."""
+         if prev_block_output is None:
+             assert prev_injection is None
+         attn_hc = self.attn_hyper_connection
+@@ -408,6 +413,8 @@
+         if self.use_hc_sequence_parallel:
+             # Positions retain the full token axis for both text and MRoPE inputs.
+             block_input = sp_all_gather(block_input)[: positions.shape[-1]]
++        if aux_hidden_states is not None:
++            aux_hidden_states.append(block_input)
+         if self.layer_type == "linear_attention":
+             attn_out = self.linear_attn(hidden_states=block_input)
+         elif self.layer_type in _QSA_LAYER_TYPES:
+@@ -491,7 +498,7 @@
+             moe.experts.update_expert_map()
+ 
+ 
+-class Qwen4ExpModel(nn.Module):
++class Qwen4ExpModel(nn.Module, EagleModelMixin):
+     hf_to_vllm_mapper = Qwen3_5Model.hf_to_vllm_mapper | _EXTRA_WEIGHTS_MAPPER
+ 
+     def __init__(self, *, vllm_config: VllmConfig, prefix: str = "") -> None:
+@@ -606,6 +613,16 @@
+                     buffer, torch.empty_like(buffer, device=device)
+                 )
+ 
++    def _set_aux_hidden_state_layers(self, layers: tuple[int, ...]) -> None:
++        # Aux layer L is the contracted input of decoder layer L; L equal to
++        # num_hidden_layers is the final contraction, which no layer consumes.
++        num_layers = self.config.num_hidden_layers
++        if any(layer < 0 or layer > num_layers for layer in layers):
++            raise ValueError(
++                f"Qwen4Exp auxiliary layers must be in [0, {num_layers}], got {layers}"
++            )
++        super()._set_aux_hidden_state_layers(layers)
++
+     def embed_input_ids(self, input_ids: torch.Tensor) -> torch.Tensor:
+         return self.embed_tokens(input_ids)
+ 
+@@ -633,7 +650,8 @@
+         query_start_loc: torch.Tensor | None = None,
+         ngram_context: torch.Tensor | None = None,
+         deepstack_input_embeds: IntermediateTensors | None = None,
+-    ) -> torch.Tensor | IntermediateTensors:
++    ) -> torch.Tensor | IntermediateTensors | tuple[torch.Tensor, list[torch.Tensor]]:
++        aux_hidden_states: list[torch.Tensor] = []
+         if get_pp_group().is_first_rank:
+             if inputs_embeds is not None:
+                 hidden_states = inputs_embeds
+@@ -690,6 +708,11 @@
+                 input_ids=input_ids,
+                 query_start_loc=query_start_loc,
+                 ngram_context=ngram_context,
++                aux_hidden_states=(
++                    aux_hidden_states
++                    if layer_idx in self.aux_hidden_state_layers
++                    else None
++                ),
+             )
+             if deepstack_input_embeds is not None and layer_idx < len(
+                 deepstack_input_embeds
+@@ -757,6 +780,10 @@
+             # this tensor is needed by the final mixer regardless).
+             num_tokens = multi_hidden.shape[0]
+             self._mtp_hidden_buffer[:num_tokens].copy_(multi_hidden)
++        if self.config.num_hidden_layers in self.aux_hidden_state_layers:
++            aux_hidden_states.append(sample_hidden_states)
++        if self.aux_hidden_state_layers:
++            return sample_hidden_states, aux_hidden_states
+         return sample_hidden_states
+ 
+     def load_weights(self, weights: Iterable[tuple[str, torch.Tensor]]) -> set[str]:

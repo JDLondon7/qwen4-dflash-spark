@@ -1,0 +1,25 @@
+label=run02_dflash_k3 boot=77s config=run02_dflash_k3.serve.sh
+GPU KV cache size: 2,221,777 tokens, Maximum concurrency for 262,144 tokens per request: 8.48x
+--- bench4
+Run 1: 153ms
+Run 2: 124ms
+Run 3: 168ms
+Run 4: 123ms
+Run 5: 170ms
+Run 1: 100 tokens in 1819ms = 54.97 tok/s
+Run 2: 100 tokens in 1498ms = 66.75 tok/s
+Run 3: 100 tokens in 1653ms = 60.49 tok/s
+Total: 180 tokens in 1243ms = 144.81 tok/s aggregate
+Run 1: 500 tokens in 9601ms = 52.07 tok/s
+Run 2: 500 tokens in 9012ms = 55.48 tok/s
+Mean acceptance length: 2.13
+Per-position acceptance rate: 0.565, 0.346, 0.216, 
+--- greedy by prompt type (second pass; the first warms caches)
+code    400 tok    87.0 tok/s
+math    269 tok    92.1 tok/s
+json    305 tok    81.2 tok/s
+prose   197 tok    48.0 tok/s
+Mean acceptance length: 3.06
+Per-position acceptance rate: 0.815, 0.681, 0.559, 
+steady: MemAvailable 25 GiB
+done
